@@ -411,11 +411,19 @@ const AV = (() => {
   // A window that is KNOWN but has no percentage yet still returns a row:
   // hiding it entirely was the original bug, and a row that says "no number
   // yet" is information where a missing row is just confusing.
+  //
+  // A window the plan does not limit arrives as {"unlimited": true} and
+  // reads as the infinity sign, never as the dash: "no limit" and "no
+  // number yet" are different news. Only an explicit true counts.
   U.usageRows = () => {
     const rl = A.rateLimits || {};
     const out = [];
     for (const [label, w] of [["5H", rl.five_hour], ["7D", rl.seven_day]]) {
       if (!w) continue;
+      if (w.unlimited === true) {
+        out.push({ label, pct: null, known: false, hot: false, text: "\u221e" });
+        continue;
+      }
       const known = w.utilization != null;
       const pct = known ? Math.round(w.utilization * 100) : null;
       const rel = w.resets_at ? U.relTime(w.resets_at) : "";
